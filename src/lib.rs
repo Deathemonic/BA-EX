@@ -1,4 +1,5 @@
 mod core;
+mod ui;
 
 use std::thread::spawn;
 
