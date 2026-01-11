@@ -1,0 +1,17 @@
+[package]
+name = "baex"
+version = "1.0.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ctor = "0.6.3"
+eyre = "0.6.12"
+il2cpp_resolver = { path = "../UnityResolver/crates/il2cpp_resolver" }
+retour = "0.3.1"
+tracing = "0.1.44"
+tracing-subscriber = "0.3.22"
+unity_derive = { path = "../UnityResolver/crates/unity_derive" }
+unity_libs = { path = "../UnityResolver/crates/unity_libs" }
