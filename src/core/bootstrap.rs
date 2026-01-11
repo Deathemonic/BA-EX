@@ -32,7 +32,7 @@ pub fn run() {
     info!("Update found at {:?}", update_target);
 
     if let Err(e) = RuntimeBuilder::new(Explorer::new())
-        .with_hook_provider(Hooks::new())
+        .with_hook_provider(Hooks)
         .with_update_target(update_target)
         .run()
     {
