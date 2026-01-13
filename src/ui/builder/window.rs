@@ -130,6 +130,7 @@ impl FloatingWindow {
             && let Some(ref rect) = tab_bar_rect
             && RectTransformUtility::rectangle_contains_screen_point(Some(rect.clone()), mouse2)
         {
+            self.bring_to_front();
             if self.dock_side == DockSide::None {
                 start_window_drag(self.id, mouse2, Vector2 { x: 0.0, y: 0.0 });
             } else if let Some(tab) = self.tab_bar.active_tab() {
@@ -193,6 +194,12 @@ impl FloatingWindow {
 
     pub fn active_content(&self) -> Option<&GameObject> {
         self.tab_bar.active_tab().map(|t| &t.content)
+    }
+
+    pub fn bring_to_front(&self) {
+        if let Some(transform) = self.root.get_transform() {
+            transform.set_as_last_sibling();
+        }
     }
 
     pub fn undock(&mut self, mouse_pos: Vector2) {
