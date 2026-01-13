@@ -129,10 +129,13 @@ impl FloatingWindow {
             && !drag::is_dragging()
             && let Some(ref rect) = tab_bar_rect
             && RectTransformUtility::rectangle_contains_screen_point(Some(rect.clone()), mouse2)
-            && let Some(tab) = self.tab_bar.active_tab()
         {
-            self.dragging_tab = Some(tab.id.clone());
-            start_tab_drag(&tab.id, mouse2);
+            if self.dock_side == DockSide::None {
+                start_window_drag(self.id, mouse2, Vector2 { x: 0.0, y: 0.0 });
+            } else if let Some(tab) = self.tab_bar.active_tab() {
+                self.dragging_tab = Some(tab.id.clone());
+                start_tab_drag(&tab.id, mouse2);
+            }
         }
 
         if self.dragging_tab.is_some()
