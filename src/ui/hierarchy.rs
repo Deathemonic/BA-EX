@@ -16,9 +16,9 @@ pub fn create() {
 pub fn update() {
     WINDOW.with_mut(|w| {
         if let Some(w) = w
-            && let Some(req) = w.update() 
+            && let Some(req) = w.update()
         {
-            w.undock(req.mouse_pos);
+            w.undock(req.mouse_pos, req.cursor_offset);
         }
     });
 }

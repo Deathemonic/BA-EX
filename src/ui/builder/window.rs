@@ -1,4 +1,4 @@
-use unity_libs::core_module::{GameObject, Object, RectTransform, Screen};
+use unity_libs::core_module::{GameObject, Object, RectTransform, Screen, Transform};
 use unity_libs::input_legacy_module::Input;
 use unity_libs::math::Vector2;
 use unity_libs::ui_module::RectTransformUtility;
@@ -21,9 +21,10 @@ pub struct FloatingWindow {
     pub id: u32,
     pub root: GameObject,
     pub tab_bar: TabBar,
-    pub content_area: GameObject,
+    pub body: GameObject,
     pub dock_side: DockSide,
     dragging_tab: Option<TabId>,
+    drag_offset: Vector2,
 }
 
 impl FloatingWindow {
@@ -38,13 +39,13 @@ impl FloatingWindow {
             .build()
             .create(Some(parent))?;
 
-        let content_area = Panel::builder()
-            .name("ContentArea")
+        let body = Panel::builder()
+            .name("Body")
             .color(t.panel)
             .build()
             .create(Some(&root))?;
 
-        if let Some(rect) = content_area.get::<RectTransform>() {
+        if let Some(rect) = body.get::<RectTransform>() {
             rect.set_anchor_min(Vector2 { x: 0.0, y: 0.0 });
             rect.set_anchor_max(Vector2 { x: 1.0, y: 1.0 });
             rect.set_offset_min(Vector2 { x: 1.0, y: 1.0 });
@@ -52,9 +53,17 @@ impl FloatingWindow {
         }
 
         let mut tab_bar = TabBar::new(&root)?;
-        tab_bar.add_tab(title, &content_area)?;
+        tab_bar.add_tab(title, &body)?;
 
-        Some(Self { id, root, tab_bar, content_area, dock_side: DockSide::None, dragging_tab: None })
+        Some(Self {
+            id,
+            root,
+            tab_bar,
+            body,
+            dock_side: DockSide::None,
+            dragging_tab: None,
+            drag_offset: Vector2::ZERO,
+        })
     }
 
     pub fn new_docked(id: u32, parent: &GameObject, title: &str, side: DockSide, width: f32) -> Option<Self> {
@@ -86,13 +95,13 @@ impl FloatingWindow {
             }
         }
 
-        let content_area = Panel::builder()
-            .name("ContentArea")
+        let body = Panel::builder()
+            .name("Body")
             .color(t.panel)
             .build()
             .create(Some(&root))?;
 
-        if let Some(rect) = content_area.get::<RectTransform>() {
+        if let Some(rect) = body.get::<RectTransform>() {
             rect.set_anchor_min(Vector2 { x: 0.0, y: 0.0 });
             rect.set_anchor_max(Vector2 { x: 1.0, y: 1.0 });
             rect.set_offset_min(Vector2 { x: 1.0, y: 1.0 });
@@ -100,13 +109,21 @@ impl FloatingWindow {
         }
 
         let mut tab_bar = TabBar::new(&root)?;
-        tab_bar.add_tab(title, &content_area)?;
+        tab_bar.add_tab(title, &body)?;
 
-        Some(Self { id, root, tab_bar, content_area, dock_side: side, dragging_tab: None })
+        Some(Self {
+            id,
+            root,
+            tab_bar,
+            body,
+            dock_side: side,
+            dragging_tab: None,
+            drag_offset: Vector2::ZERO,
+        })
     }
 
     pub fn add_tab(&mut self, title: &str) -> Option<&Tab> {
-        let id = self.tab_bar.add_tab(title, &self.content_area)?;
+        let id = self.tab_bar.add_tab(title, &self.body)?;
         self.tab_bar.set_active(&id);
         self.tab_bar.active_tab()
     }
@@ -123,35 +140,48 @@ impl FloatingWindow {
         let mouse = Input::get_mouse_position();
         let mouse2 = Vector2 { x: mouse.x, y: mouse.y };
 
-        let tab_bar_rect = self.tab_bar.root.get::<RectTransform>();
-
         if Input::get_mouse_button_down(0)
             && !drag::is_dragging()
-            && let Some(ref rect) = tab_bar_rect
+            && let Some(tab) = self.tab_bar.active_tab()
+            && let Some(ref rect) = tab.tab_button.get::<RectTransform>()
             && RectTransformUtility::rectangle_contains_screen_point(Some(rect.clone()), mouse2)
         {
             self.bring_to_front();
             if self.dock_side == DockSide::None {
-                start_window_drag(self.id, mouse2, Vector2 { x: 0.0, y: 0.0 });
-            } else if let Some(tab) = self.tab_bar.active_tab() {
+                start_window_drag(self.id, mouse2, self.calc_window_offset(mouse2));
+            } else {
+                self.drag_offset = self.calc_tab_offset(rect, mouse2);
                 self.dragging_tab = Some(tab.id.clone());
                 start_tab_drag(&tab.id, mouse2);
             }
+            return None;
+        }
+
+        if Input::get_mouse_button_down(0)
+            && !drag::is_dragging()
+            && self.dock_side == DockSide::None
+            && let Some(bar_rect) = self.tab_bar.root.get::<RectTransform>()
+            && RectTransformUtility::rectangle_contains_screen_point(Some(bar_rect), mouse2)
+        {
+            self.bring_to_front();
+            start_window_drag(self.id, mouse2, self.calc_window_offset(mouse2));
         }
 
         if self.dragging_tab.is_some()
             && Input::get_mouse_button(0)
             && drag::threshold_met()
-            && let Some(ref rect) = tab_bar_rect
-            && !RectTransformUtility::rectangle_contains_screen_point(Some(rect.clone()), mouse2)
+            && let Some(bar_rect) = self.tab_bar.root.get::<RectTransform>()
+            && !RectTransformUtility::rectangle_contains_screen_point(Some(bar_rect), mouse2)
         {
             let tab_id = self.dragging_tab.take();
+            let offset = self.drag_offset;
             drag::end_drag();
             if let Some(id) = tab_id {
                 return Some(TearOffRequest {
                     source_window_id: self.id,
                     tab_id: id,
                     mouse_pos: mouse2,
+                    cursor_offset: offset,
                 });
             }
         }
@@ -166,6 +196,30 @@ impl FloatingWindow {
         }
 
         None
+    }
+
+    fn calc_tab_offset(&self, tab_rect: &RectTransform, mouse: Vector2) -> Vector2 {
+        let mut local = Vector2::ZERO;
+        RectTransformUtility::screen_point_to_local_point_in_rectangle(
+            Some(tab_rect.clone()),
+            mouse,
+            None,
+            &mut local,
+        );
+        local
+    }
+
+    fn calc_window_offset(&self, mouse: Vector2) -> Vector2 {
+        if let Some(rect) = self.root.get::<RectTransform>() {
+            let pos = rect.get_anchored_position();
+            let cx = Screen::get_width() as f32 / 2.0;
+            let cy = Screen::get_height() as f32 / 2.0;
+            let wx = cx + pos.x;
+            let wy = cy + pos.y;
+            Vector2 { x: mouse.x - wx, y: mouse.y - wy }
+        } else {
+            Vector2::ZERO
+        }
     }
 
     fn update_floating_drag(&mut self, mouse: Vector2) {
@@ -202,7 +256,7 @@ impl FloatingWindow {
         }
     }
 
-    pub fn undock(&mut self, mouse_pos: Vector2) {
+    pub fn undock(&mut self, mouse_pos: Vector2, cursor_offset: Vector2) {
         if self.dock_side == DockSide::None {
             return;
         }
@@ -216,12 +270,13 @@ impl FloatingWindow {
 
             let cx = Screen::get_width() as f32 / 2.0;
             let cy = Screen::get_height() as f32 / 2.0;
+
             rect.set_anchored_position(Vector2 {
-                x: mouse_pos.x - cx,
-                y: mouse_pos.y - cy,
+                x: mouse_pos.x - cx - cursor_offset.x,
+                y: mouse_pos.y - cy - cursor_offset.y,
             });
 
-            start_window_drag(self.id, mouse_pos, Vector2 { x: 0.0, y: 0.0 });
+            start_window_drag(self.id, mouse_pos, cursor_offset);
         }
     }
 }
@@ -230,4 +285,5 @@ pub struct TearOffRequest {
     pub source_window_id: u32,
     pub tab_id: TabId,
     pub mouse_pos: Vector2,
+    pub cursor_offset: Vector2,
 }
