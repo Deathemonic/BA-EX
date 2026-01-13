@@ -1,6 +1,6 @@
 mod core;
-mod ui;
 mod features;
+mod ui;
 
 use std::thread::spawn;
 

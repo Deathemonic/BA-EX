@@ -5,13 +5,11 @@ use crate::features::assetbundle;
 use crate::ui;
 
 pub struct Explorer {
-    frame_count: u64,
+    frame_count: u64
 }
 
 impl Explorer {
-    pub fn new() -> Self {
-        Self { frame_count: 0 }
-    }
+    pub fn new() -> Self { Self { frame_count: 0 } }
 }
 
 impl Callbacks for Explorer {

@@ -19,7 +19,7 @@ pub enum Anchor {
     Bottom,
     Left,
     Right,
-    Stretch,
+    Stretch
 }
 
 impl Anchor {
@@ -34,7 +34,7 @@ impl Anchor {
             Anchor::Bottom => ((0.5, 0.0), (0.5, 0.0), (0.5, 0.0)),
             Anchor::Left => ((0.0, 0.5), (0.0, 0.5), (0.0, 0.5)),
             Anchor::Right => ((1.0, 0.5), (1.0, 0.5), (1.0, 0.5)),
-            Anchor::Stretch => ((0.0, 0.0), (1.0, 1.0), (0.5, 0.5)),
+            Anchor::Stretch => ((0.0, 0.0), (1.0, 1.0), (0.5, 0.5))
         };
         rect.set_anchor_min(Vector2 { x: min.0, y: min.1 });
         rect.set_anchor_max(Vector2 { x: max.0, y: max.1 });
@@ -52,7 +52,7 @@ pub struct Panel {
     #[builder(default)]
     anchor: Anchor,
     #[builder(default = true)]
-    raycast_target: bool,
+    raycast_target: bool
 }
 
 impl Panel {
@@ -95,7 +95,7 @@ pub struct Label {
     stretch: bool,
     padding: Option<(f32, f32, f32, f32)>,
     #[builder(default)]
-    raycast_target: bool,
+    raycast_target: bool
 }
 
 impl Label {

@@ -2,12 +2,11 @@ pub mod builder;
 pub mod hierarchy;
 pub mod inspector;
 
+pub use builder::{FloatingWindow, next_window_id, root};
 use il2cpp_resolver::StaticBool;
 use tracing::info;
 use unity_libs::core_module::KeyCode;
 use unity_libs::input_legacy_module::Input;
-
-pub use builder::{FloatingWindow, next_window_id, root};
 
 static UI_VISIBLE: StaticBool = StaticBool::new(false);
 

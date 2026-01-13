@@ -5,7 +5,7 @@ use unity_libs::ui_module::RectTransformUtility;
 
 use super::drag::{self, start_tab_drag, start_window_drag};
 use super::primitives::Panel;
-use super::tab::{Tab, TabBar, TabId, TAB_HEIGHT};
+use super::tab::{TAB_HEIGHT, Tab, TabBar, TabId};
 use super::theme::theme;
 
 const DEFAULT_FLOATING_SIZE: (f32, f32) = (300.0, 400.0);
@@ -14,7 +14,7 @@ const DEFAULT_FLOATING_SIZE: (f32, f32) = (300.0, 400.0);
 pub enum DockSide {
     None,
     Left,
-    Right,
+    Right
 }
 
 pub struct FloatingWindow {
@@ -24,11 +24,17 @@ pub struct FloatingWindow {
     pub body: GameObject,
     pub dock_side: DockSide,
     dragging_tab: Option<TabId>,
-    drag_offset: Vector2,
+    drag_offset: Vector2
 }
 
 impl FloatingWindow {
-    pub fn new(id: u32, parent: &GameObject, title: &str, size: (f32, f32), position: (f32, f32)) -> Option<Self> {
+    pub fn new(
+        id: u32,
+        parent: &GameObject,
+        title: &str,
+        size: (f32, f32),
+        position: (f32, f32)
+    ) -> Option<Self> {
         let t = theme();
 
         let root = Panel::builder()
@@ -39,11 +45,7 @@ impl FloatingWindow {
             .build()
             .create(Some(parent))?;
 
-        let body = Panel::builder()
-            .name("Body")
-            .color(t.panel)
-            .build()
-            .create(Some(&root))?;
+        let body = Panel::builder().name("Body").color(t.panel).build().create(Some(&root))?;
 
         if let Some(rect) = body.get::<RectTransform>() {
             rect.set_anchor_min(Vector2 { x: 0.0, y: 0.0 });
@@ -62,11 +64,17 @@ impl FloatingWindow {
             body,
             dock_side: DockSide::None,
             dragging_tab: None,
-            drag_offset: Vector2::ZERO,
+            drag_offset: Vector2::ZERO
         })
     }
 
-    pub fn new_docked(id: u32, parent: &GameObject, title: &str, side: DockSide, width: f32) -> Option<Self> {
+    pub fn new_docked(
+        id: u32,
+        parent: &GameObject,
+        title: &str,
+        side: DockSide,
+        width: f32
+    ) -> Option<Self> {
         let t = theme();
 
         let root = Panel::builder()
@@ -95,11 +103,7 @@ impl FloatingWindow {
             }
         }
 
-        let body = Panel::builder()
-            .name("Body")
-            .color(t.panel)
-            .build()
-            .create(Some(&root))?;
+        let body = Panel::builder().name("Body").color(t.panel).build().create(Some(&root))?;
 
         if let Some(rect) = body.get::<RectTransform>() {
             rect.set_anchor_min(Vector2 { x: 0.0, y: 0.0 });
@@ -118,7 +122,7 @@ impl FloatingWindow {
             body,
             dock_side: side,
             dragging_tab: None,
-            drag_offset: Vector2::ZERO,
+            drag_offset: Vector2::ZERO
         })
     }
 
@@ -128,13 +132,9 @@ impl FloatingWindow {
         self.tab_bar.active_tab()
     }
 
-    pub fn set_active(&self, active: bool) {
-        self.root.set_active(active);
-    }
+    pub fn set_active(&self, active: bool) { self.root.set_active(active); }
 
-    pub fn destroy(self) {
-        Object::destroy_immediate(Some(self.root.as_object()), false);
-    }
+    pub fn destroy(self) { Object::destroy_immediate(Some(self.root.as_object()), false); }
 
     pub fn update(&mut self) -> Option<TearOffRequest> {
         let mouse = Input::get_mouse_position();
@@ -181,7 +181,7 @@ impl FloatingWindow {
                     source_window_id: self.id,
                     tab_id: id,
                     mouse_pos: mouse2,
-                    cursor_offset: offset,
+                    cursor_offset: offset
                 });
             }
         }
@@ -204,7 +204,7 @@ impl FloatingWindow {
             Some(tab_rect.clone()),
             mouse,
             None,
-            &mut local,
+            &mut local
         );
         local
     }
@@ -216,7 +216,10 @@ impl FloatingWindow {
             let cy = Screen::get_height() as f32 / 2.0;
             let wx = cx + pos.x;
             let wy = cy + pos.y;
-            Vector2 { x: mouse.x - wx, y: mouse.y - wy }
+            Vector2 {
+                x: mouse.x - wx,
+                y: mouse.y - wy
+            }
         } else {
             Vector2::ZERO
         }
@@ -233,7 +236,7 @@ impl FloatingWindow {
                 let cy = Screen::get_height() as f32 / 2.0;
                 rect.set_anchored_position(Vector2 {
                     x: mouse.x - off.x - cx,
-                    y: mouse.y - off.y - cy,
+                    y: mouse.y - off.y - cy
                 });
             }
             if Input::get_mouse_button_up(0) {
@@ -242,9 +245,7 @@ impl FloatingWindow {
         }
     }
 
-    pub fn get_rect(&self) -> Option<RectTransform> {
-        self.root.get::<RectTransform>()
-    }
+    pub fn get_rect(&self) -> Option<RectTransform> { self.root.get::<RectTransform>() }
 
     pub fn active_content(&self) -> Option<&GameObject> {
         self.tab_bar.active_tab().map(|t| &t.content)
@@ -266,14 +267,17 @@ impl FloatingWindow {
             rect.set_anchor_min(Vector2 { x: 0.5, y: 0.5 });
             rect.set_anchor_max(Vector2 { x: 0.5, y: 0.5 });
             rect.set_pivot(Vector2 { x: 0.0, y: 1.0 });
-            rect.set_size_delta(Vector2 { x: DEFAULT_FLOATING_SIZE.0, y: DEFAULT_FLOATING_SIZE.1 });
+            rect.set_size_delta(Vector2 {
+                x: DEFAULT_FLOATING_SIZE.0,
+                y: DEFAULT_FLOATING_SIZE.1
+            });
 
             let cx = Screen::get_width() as f32 / 2.0;
             let cy = Screen::get_height() as f32 / 2.0;
 
             rect.set_anchored_position(Vector2 {
                 x: mouse_pos.x - cx - cursor_offset.x,
-                y: mouse_pos.y - cy - cursor_offset.y,
+                y: mouse_pos.y - cy - cursor_offset.y
             });
 
             start_window_drag(self.id, mouse_pos, cursor_offset);
@@ -285,5 +289,5 @@ pub struct TearOffRequest {
     pub source_window_id: u32,
     pub tab_id: TabId,
     pub mouse_pos: Vector2,
-    pub cursor_offset: Vector2,
+    pub cursor_offset: Vector2
 }

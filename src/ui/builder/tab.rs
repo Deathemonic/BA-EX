@@ -17,7 +17,7 @@ pub struct Tab {
     pub id: TabId,
     pub title: String,
     pub content: GameObject,
-    pub tab_button: GameObject,
+    pub tab_button: GameObject
 }
 
 impl Tab {
@@ -26,7 +26,7 @@ impl Tab {
             id: TabId(id),
             title: title.to_string(),
             content,
-            tab_button,
+            tab_button
         }
     }
 
@@ -43,17 +43,13 @@ pub struct TabBar {
     pub root: GameObject,
     tabs: Vec<Tab>,
     active_index: usize,
-    next_id: u32,
+    next_id: u32
 }
 
 impl TabBar {
     pub fn new(parent: &GameObject) -> Option<Self> {
         let t = theme();
-        let root = Panel::builder()
-            .name("TabBar")
-            .color(t.toolbar)
-            .build()
-            .create(Some(parent))?;
+        let root = Panel::builder().name("TabBar").color(t.toolbar).build().create(Some(parent))?;
 
         if let Some(rect) = root.get::<RectTransform>() {
             rect.set_anchor_min(Vector2 { x: 0.0, y: 1.0 });
@@ -67,7 +63,7 @@ impl TabBar {
             root,
             tabs: Vec::new(),
             active_index: 0,
-            next_id: 0,
+            next_id: 0
         })
     }
 
@@ -134,11 +130,7 @@ impl TabBar {
         }
     }
 
-    pub fn active_tab(&self) -> Option<&Tab> {
-        self.tabs.get(self.active_index)
-    }
+    pub fn active_tab(&self) -> Option<&Tab> { self.tabs.get(self.active_index) }
 
-    pub fn tabs(&self) -> &[Tab] {
-        &self.tabs
-    }
+    pub fn tabs(&self) -> &[Tab] { &self.tabs }
 }

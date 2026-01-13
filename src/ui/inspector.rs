@@ -1,6 +1,6 @@
 use il2cpp_resolver::StaticCell;
 
-use super::builder::{next_window_id, root, DockSide, FloatingWindow};
+use super::builder::{DockSide, FloatingWindow, next_window_id, root};
 
 static WINDOW: StaticCell<FloatingWindow> = StaticCell::new();
 

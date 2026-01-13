@@ -15,20 +15,20 @@ pub enum DockZone {
     Left,
     Right,
     Top,
-    Bottom,
+    Bottom
 }
 
 #[derive(Clone, Copy, Default)]
 pub struct DragState {
     pub is_dragging: bool,
     pub drag_start: Vector2,
-    pub drag_offset: Vector2,
+    pub drag_offset: Vector2
 }
 
 static DRAG_STATE: Static<DragState> = Static::new(DragState {
     is_dragging: false,
     drag_start: Vector2 { x: 0.0, y: 0.0 },
-    drag_offset: Vector2 { x: 0.0, y: 0.0 },
+    drag_offset: Vector2 { x: 0.0, y: 0.0 }
 });
 
 static DRAGGING_TAB: Static<Option<u32>> = Static::new(None);
@@ -41,7 +41,7 @@ pub fn start_tab_drag(tab_id: &TabId, mouse_pos: Vector2) {
     DRAG_STATE.set(DragState {
         is_dragging: true,
         drag_start: mouse_pos,
-        drag_offset: Vector2 { x: 0.0, y: 0.0 },
+        drag_offset: Vector2 { x: 0.0, y: 0.0 }
     });
     THRESHOLD_MET.set(false);
 }
@@ -51,7 +51,7 @@ pub fn start_window_drag(window_id: u32, mouse_pos: Vector2, offset: Vector2) {
     DRAG_STATE.set(DragState {
         is_dragging: true,
         drag_start: mouse_pos,
-        drag_offset: offset,
+        drag_offset: offset
     });
     THRESHOLD_MET.set(true);
 }
@@ -63,21 +63,13 @@ pub fn end_drag() {
     THRESHOLD_MET.set(false);
 }
 
-pub fn is_dragging() -> bool {
-    DRAG_STATE.get().is_dragging
-}
+pub fn is_dragging() -> bool { DRAG_STATE.get().is_dragging }
 
-pub fn is_dragging_window() -> bool {
-    DRAGGING_WINDOW.get().is_some()
-}
+pub fn is_dragging_window() -> bool { DRAGGING_WINDOW.get().is_some() }
 
-pub fn dragging_window_id() -> Option<u32> {
-    DRAGGING_WINDOW.get()
-}
+pub fn dragging_window_id() -> Option<u32> { DRAGGING_WINDOW.get() }
 
-pub fn drag_offset() -> Vector2 {
-    DRAG_STATE.get().drag_offset
-}
+pub fn drag_offset() -> Vector2 { DRAG_STATE.get().drag_offset }
 
 pub fn threshold_met() -> bool {
     if THRESHOLD_MET.get() {
@@ -85,7 +77,8 @@ pub fn threshold_met() -> bool {
     }
     let state = DRAG_STATE.get();
     let mouse = Input::get_mouse_position();
-    let dist = ((mouse.x - state.drag_start.x).powi(2) + (mouse.y - state.drag_start.y).powi(2)).sqrt();
+    let dist =
+        ((mouse.x - state.drag_start.x).powi(2) + (mouse.y - state.drag_start.y).powi(2)).sqrt();
     if dist > DRAG_THRESHOLD {
         THRESHOLD_MET.set(true);
         true
@@ -95,7 +88,7 @@ pub fn threshold_met() -> bool {
 }
 
 pub struct DragPreview {
-    pub root: GameObject,
+    pub root: GameObject
 }
 
 impl DragPreview {
@@ -104,7 +97,12 @@ impl DragPreview {
         let root = Panel::builder()
             .name("DragPreview")
             .size((width, height))
-            .color(Color { r: t.background.r, g: t.background.g, b: t.background.b, a: 0.7 })
+            .color(Color {
+                r: t.background.r,
+                g: t.background.g,
+                b: t.background.b,
+                a: 0.7
+            })
             .build()
             .create(Some(parent))?;
 
@@ -119,13 +117,11 @@ impl DragPreview {
         }
     }
 
-    pub fn hide(&self) {
-        self.root.set_active(false);
-    }
+    pub fn hide(&self) { self.root.set_active(false); }
 }
 
 pub struct DropZoneHighlight {
-    pub root: GameObject,
+    pub root: GameObject
 }
 
 impl DropZoneHighlight {
@@ -185,7 +181,5 @@ impl DropZoneHighlight {
         }
     }
 
-    pub fn hide(&self) {
-        self.root.set_active(false);
-    }
+    pub fn hide(&self) { self.root.set_active(false); }
 }
