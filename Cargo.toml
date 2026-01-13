@@ -7,7 +7,9 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
+bon = "3.8.2"
 ctor = "0.6.3"
+derive_more = { version = "2.1.1", features = ["full"] }
 eyre = "0.6.12"
 il2cpp_resolver = { path = "../UnityResolver/crates/il2cpp_resolver" }
 minhook = "0.9"
